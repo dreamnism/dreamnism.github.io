@@ -30,7 +30,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{o
 <body>
 <style>
 .trial{background:var(--gold);color:#0B4A42;font-weight:600;font-size:15px;text-align:center;padding:7px 14px}
-.load{min-height:70vh;display:grid;place-content:center;gap:14px;text-align:center;color:var(--soft)}
+.load{min-height:70vh;display:grid;place-content:center;gap:14px;text-align:center;color:var(--soft);padding:0 22px}
 .load i{width:200px;height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:auto}.load i b{display:block;height:100%;width:35%;background:var(--green);border-radius:9px;animation:sl 1.1s infinite alternate ease-in-out}@keyframes sl{to{transform:translateX(185%)}}
 /* shown only when this page is older than the app */
 #upd{display:grid;gap:1px;padding:11px 16px;background:#F7B32B;color:#0B4A42;text-align:center;text-decoration:none;font-size:15px;line-height:1.3}#upd[hidden]{display:none}#upd strong{font-size:19px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
@@ -74,7 +74,7 @@ input{background:var(--card);border:2px solid var(--line);border-radius:12px;min
 .op:disabled{cursor:default;opacity:1;color:inherit}
 .why{background:var(--card);border-radius:14px;padding:16px 18px;display:grid;gap:6px}.why p{white-space:pre-line}
 .qbot{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:3;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}.qbot div{width:min(792px,100%);margin:auto;display:grid;grid-template-columns:1fr auto 1fr;gap:10px}.qbot .btn{padding-inline:12px}
-dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:22px;width:min(560px,calc(100% - 28px));max-height:86vh;overflow:auto}dialog::backdrop{background:#04211dbf}dialog h2{font-size:23px;margin-bottom:8px}.dl{display:grid;gap:14px}.dl .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:22px;width:min(560px,calc(100% - 28px));max-height:86vh;overflow:auto}dialog::backdrop{background:#04211dbf}dialog h2{font-size:23px;margin-bottom:8px}.dl{display:grid;gap:14px}.dl .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dl .two .btn{padding-inline:8px}
 .pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}.pal button{border:2px solid var(--line);background:none;border-radius:10px;min-height:46px;font-weight:700;position:relative}.pal .on{background:var(--greenbg);border-color:var(--green)}.pal .no{background:var(--redbg);border-color:var(--red)}.pal .cur{box-shadow:0 0 0 3px var(--gold)}.pal .fl::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
 .key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:15px}
 /* result */
@@ -115,7 +115,7 @@ textarea{font:inherit;color:inherit;background:var(--card);border:2px solid var(
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MY = '17', L = 'ABCDEF', KEY = 'mfpractice1';
+const MY = '20', L = 'ABCDEF', KEY = 'mfpractice1';
 const DATA = 'https://script.google.com/macros/s/AKfycbzlW0NNliFKhsPPtCc4bGTHu4a4w9ViX2or73Eu6rvSzvwxh_Y37mX6WSAVdzeCEyh2oA/exec';
 const NET = 'No connection. Please check your internet and try again.', SAFE = ['home', 'me', 'quiz', 'ping'];   // these can be asked twice without any harm
 const reach = async body => {
@@ -139,13 +139,21 @@ const choose = (id, on, first) => `<select id="${id}">${first ? `<option value="
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
 /* ---------- state: kept on this phone so that nothing is lost if the page closes ---------- */
-let st = { view: 'login', me: null, draft: { name: '', mobile: '', email: '' }, way: '', mod: '', tab: 'sets', quiz: null, result: null };
-let old = false, lost = false, home = null, mine = null, open = {}, learn = {}, rep = null, tmod = '', teach = null, pin = '', busy = false, filter = 'all', find = '', more = {}, say = '';
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.draft) st = { ...st, ...o }; } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+let st, old = false, lost = false, home = null, mine = null, open = {}, learn = {}, rep = null, tmod = '', teach = null, pin = '', busy = false, filter = 'all', find = '', more = {}, say = '';
+const read = () => { st = { view: 'login', me: null, draft: { name: '', mobile: '', email: '' }, way: '', mod: '', tab: 'sets', quiz: null, result: null }; try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && o.draft) st = { ...st, ...o }; } catch (e) {} };
+read();
+/* Only one tab works at a time, so that two tabs can never save over each other. The tab that was opened last works. The one before it stops and shows "Use here".
+   The Teacher page saves nothing on this device, so it may stay open beside a test. */
+const TAB = uid(), HOLD = KEY + 'tab', STAFF = KEY + 'staff'; let asleep = false;
+const staff = () => st.view === 'pin' || st.view === 'teacher';
+const ours = () => { try { const t = localStorage.getItem(HOLD); return !t || t === TAB; } catch (e) { return true; } };
+const take = () => { try { localStorage.setItem(HOLD, TAB); } catch (e) {} asleep = false; read(); };
+const sleep = () => { if (asleep || staff() || !home) return; asleep = true; if (dlg.open) dlg.close(); render(); };
+const look = () => { if (!asleep && !ours()) sleep(); };
+const save = () => { if (asleep || staff()) return; if (!ours()) return sleep(); try { if (!localStorage.getItem(HOLD)) localStorage.setItem(HOLD, TAB); localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const way = () => st.way || 'signup';
 const waiting = () => st.sent && Date.now() - st.sent.t < 14 * 60000;   // a code was sent and still works
-const go = view => { st.view = view; save(); render(); scrollTo(0, 0); };
+const go = view => { st.view = view; try { staff() ? sessionStorage.setItem(STAFF, '1') : sessionStorage.removeItem(STAFF); } catch (e) {} save(); render(); scrollTo(0, 0); };
 
 /* ---------- screens ---------- */
 const OUT = '<button data-a="out">Sign out</button>';
@@ -164,11 +172,11 @@ const learnBox = (l, m, miss) => {
 };
 /* this page was opened before an update: one tap opens the new one, and what is saved on this phone stays */
 function aged(link) { old = true; const u = $('#upd'); if (link || home) u.href = link || home.link; u.hidden = false; }
-let asked = Date.now(); const askNew = () => { if (document.hidden || old || Date.now() - asked < 120000) return; asked = Date.now(); call('ping').catch(() => {}); };
+let asked = Date.now(); const askNew = () => { if (document.hidden || old || asleep || Date.now() - asked < 120000) return; asked = Date.now(); call('ping').catch(() => {}); };
 const starRow = (n, ids) => `<div class="stars" role="group" aria-label="Stars">${[1, 2, 3, 4, 5].map(i => `<button type="button" ${ids ? `id="s${i}"` : ''} data-a="star" data-i="${i}" class="${n >= i ? 'on' : ''}" aria-pressed="${n === i}" aria-label="${plural(i, 'star')}">${n >= i ? '★' : '☆'}</button>`).join('')}</div>`;
 /* the feedback question comes by itself after every submission; "Not now" leaves it on the result page */
 const askFb = r => setTimeout(() => {
-  if (st.view !== 'result' || st.result !== r || r.unsent || r.fb || dlg.open) return;
+  if (asleep || st.view !== 'result' || st.result !== r || r.unsent || r.fb || dlg.open) return;
   const pr = r.quiz.mode === 'practice';
   note(`How was this ${pr ? 'practice' : 'test'}?`, 'Your answer helps us to make the questions better.', `${starRow(0)}<label for="fbd">What should we improve? (if you want)<textarea id="fbd" maxlength="500" rows="2"></textarea></label><p class="err" id="err" role="alert"></p><div class="two"><button class="btn line" data-a="shut">Not now</button><button class="btn" data-a="fsend">Send</button></div>`);
 }, 1200);
@@ -210,6 +218,7 @@ async function picture(r) {
 }
 const starText = n => `<span class="st" role="img" aria-label="${n} of 5 stars">${'★'.repeat(n)}${'☆'.repeat(5 - n)}</span>`;
 const V = {
+  asleep: () => `<div class="load"><h1 style="font-size:26px;color:var(--ink)">${esc(home.app)} is open in another tab</h1><p>Only one tab works at a time, so that your answers stay safe.</p><button class="btn" style="justify-self:center" data-a="here">Use here</button></div>`,
   login: () => `<main class="in"><section class="art"><h1>${esc(home.app)}</h1>${$('#art').innerHTML}<p>${home.modules.reduce((a, m) => a + m.sets.reduce((b, x) => b + x.count, 0), 0)} questions in ${plural(home.modules.length, 'module')}: ${esc(home.modules.map(m => m.id).join(', '))}. See your score and the reason for every answer.</p></section>
    <form id="f" novalidate><div class="tabs" role="group" aria-label="New or already signed up">${[['signup', 'Sign up'], ['login', 'Log in']].map(([k, t]) => `<button type="button" id="m-${k}" data-a="way" data-t="${k}" aria-pressed="${way() === k}">${t}</button>`).join('')}</div>
    <h2>${way() === 'signup' ? 'New student' : 'Welcome back'}</h2>
@@ -217,7 +226,7 @@ const V = {
    <label for="mobile">Mobile number<input id="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="16" placeholder="10 digits" value="${esc(st.draft.mobile)}" required></label>` : '<p>Type the e-mail you signed up with. Your saved scores will open.</p>'}
    <label for="email">Your e-mail<input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" placeholder="name@gmail.com" value="${esc(st.draft.email)}" required></label>
    <p class="err" id="err" role="alert">${esc(say)}</p><button class="btn" id="go">${way() === 'signup' ? 'Sign up' : 'Log in'}</button>${waiting() ? `<button type="button" class="link" data-a="have">Enter the code sent to ${esc(st.sent.email)}</button>` : ''}
-   <p class="note">${home.check ? 'A 6-digit code will come to your e-mail. ' : ''}${way() === 'signup' ? 'Your name, mobile number, e-mail and scores are saved for your teacher.' : ''}</p><button type="button" class="link" data-a="pin">Teacher page</button>
+   <p class="note">A 6-digit code will come to your e-mail. ${way() === 'signup' ? 'Your name, mobile number, e-mail and scores are saved for your teacher.' : ''}</p><button type="button" class="link" data-a="pin">Teacher page</button>
    <p class="note own">${esc(home.app)} is a private practice app. It is not connected with NISM.</p></form></main>`,
   code: () => `${bar('edit', home.app)}<main class="in low"><section class="art"><h1>${esc(home.app)}</h1>${$('#art').innerHTML}<p>You stay logged in on this phone until you sign out.</p></section>
    <form id="f" novalidate><h2>Check your e-mail</h2><p>We sent a 6-digit code to <strong>${esc(st.draft.email)}</strong>. Look in Spam also.</p>${window.trialCode ? `<p class="note">Trial copy: no mail is sent. Your code is <strong>${esc(window.trialCode)}</strong>.</p>` : ''}
@@ -235,7 +244,6 @@ const V = {
     const rule = m && st.tab === 'sets' ? `Test: marks and answers at the end.${m.pass ? ` The pass mark is ${m.pass}%.` : ''}${m.cut ? ` A wrong answer cuts ${cutText(m.cut)}, and you can leave a question blank.` : ''} Practice: the answer comes after each question.` : m && st.tab === 'chapters' ? 'The answer and the reason come after each question.' : '', seen = home.protect && m && st.tab !== 'scores' ? ' Your name and mobile number show lightly on the questions.' : '';
     return `<header class="top"><div class="wrap"><div><h1>${esc(home.app)}</h1><span>${esc(st.me.name)}</span></div><button class="link" data-a="out">Sign out</button></div></header>
      <main class="wrap"><div class="pick"><label for="mod">Module${choose('mod', m && m.id, 'Select your module')}</label></div>
-     ${st.me.limited ? '<div class="warn"><span>No more codes can be sent today. You can take tests now. To see all your old scores, sign out and log in again tomorrow.</span></div>' : ''}
      ${st.result && st.result.unsent ? `<div class="warn"><span>Your ${esc(st.result.id)} test is not sent yet.</span><button class="btn" data-a="resend">Send now</button></div>` : ''}
      ${q ? `<div class="warn" style="background:var(--greenbg)"><span><strong>${esc(q.id)}</strong>: you stopped at question ${q.at + 1} of ${q.qs.length}.</span><span style="display:flex;gap:10px"><button class="btn" data-a="resume">Continue</button><button class="btn line" data-a="leave">Remove</button></span></div>` : ''}
      ${m ? `<div class="tabs" role="tablist">${[['sets', 'Sets'], ['chapters', 'Chapters'], ['scores', 'My scores']].map(([k, t]) => `<button role="tab" id="tab-${k}" aria-selected="${st.tab === k}" data-a="tab" data-t="${k}">${t}</button>`).join('')}</div>` : '<p class="hint">Choose a module above. Its sets, chapters and your scores will open here.</p>'}
@@ -297,6 +305,7 @@ const latest = hit => { const l = teach.latest.filter(hit); return few(l, 'l').m
 
 function render() {
   if (!home) return;
+  if (asleep) { app.innerHTML = V.asleep(); document.title = home.app; return steps(); }
   if (!st.me && !/login|code|pin|teacher/.test(st.view)) st.view = 'login';
   if (st.view === 'quiz' && !st.quiz || st.view === 'result' && !st.result) st.view = 'home';
   if (st.view === 'teacher' && !teach) st.view = 'pin';
@@ -304,23 +313,54 @@ function render() {
   app.innerHTML = V[st.view]();
   document.title = st.view === 'quiz' ? st.quiz.id : home.app;
   if (id && id !== 'app') document.getElementById(id)?.focus({ preventScroll: true });
-  tick();
+  tick(); steps();
 }
 const fail = e => { const m = e.message || 'Something went wrong. Please try again.'; if ($('#err')) $('#err').textContent = m; else note('Please note', m); };
-function note(h, t, more = '') { dlg.innerHTML = `<div class="dl"><h2>${esc(h)}</h2><p>${esc(t)}</p>${more || '<button class="btn" data-a="shut">OK</button>'}</div>`; if (!dlg.open) dlg.showModal(); }
+function note(h, t, more = '', byBack = false) { if (asleep) return; ask = byBack; dlg.innerHTML = `<div class="dl"><h2>${esc(h)}</h2><p>${esc(t)}</p>${more || '<button class="btn" data-a="shut">OK</button>'}</div>`; if (!dlg.open) dlg.showModal(); steps(); }
 async function hold(btn, text, fn) { if (busy) return; busy = true; const b = btn && btn.isConnected ? btn : null, was = b && b.textContent; if (b) { b.disabled = true; b.textContent = text; } try { await fn(); } catch (e) { fail(e); } finally { busy = false; if (b && b.isConnected) { b.disabled = false; b.textContent = was; } } }
+
+/* ---------- the Back button ----------
+   For everything that is open above Home the app puts a step into the browser's history. Back takes one step away, and the app closes what was open.
+   A test has two steps: the first Back asks, and a second Back closes the question again. Home has no step, so there Back leaves the app.
+   On Google's link the app sits in a frame. There, Back after a reload would leave an empty page if steps were made, so Back is not touched there. */
+const framed = false, at = s => (s && s.d) || 0;
+let depth = at(history.state), going = 0, tries = 0, ask = false;
+const need = () => asleep ? 0 : ({ quiz: 2, result: 1, code: 1, pin: 1, teacher: 1 }[st.view] || 0) + (dlg.open ? ask ? -1 : 1 : 0);
+function steps() {
+  if (framed || going || !home) return;
+  const n = need();
+  try { while (depth < n) { history.pushState({ d: depth + 1 }, ''); depth++; } } catch (e) { return; }
+  if (depth > n && tries < 3) { tries++; going = setTimeout(() => { going = 0; depth = at(history.state); steps(); }, 900); history.go(n - depth); }
+}
+if (!framed) addEventListener('popstate', e => {
+  const was = depth; depth = at(e.state); tries = 0;
+  if (going) { clearTimeout(going); going = 0; } else if (depth < was) back();
+  steps();
+});
+function back() {
+  if (asleep) return;
+  if (dlg.open) return dlg.close();
+  const w = st.quiz && st.quiz.mode === 'practice' ? 'practice' : 'test';
+  if (st.view === 'quiz') note(`Leave the ${w}?`, 'Your answers are saved.', `<div class="two"><button class="btn line" data-a="pause">Go to Home</button><button class="btn" data-a="shut">Continue ${w}</button></div>`, true);
+  else if (st.view === 'result') A.home(); else if (st.view === 'code') A.edit(); else if (staff()) A.back();
+}
+dlg.addEventListener('close', () => { if (!dlg.open) ask = false; steps(); });
+if (!framed) try { history.scrollRestoration = 'manual'; } catch (e) {}
 
 /* ---------- clock ---------- */
 const used = z => Math.round((z.spent + (Date.now() - z.since)) / 1000);
 function tick() {
-  const z = st.quiz, c = $('#clock'); if (st.view !== 'quiz' || !z || !c) return;
+  const z = st.quiz, c = $('#clock'); if (asleep || st.view !== 'quiz' || !z || !c) return;
   z.beat = Date.now(); if (z.beat - (z.kept || 0) > 5000) { z.kept = z.beat; save(); }
   const s = used(z);
   if (z.limit) { const left = z.limit - s; c.textContent = mins(Math.max(0, left)); c.classList.toggle('low', left < 120); if (left <= 0 && !busy) { dlg.open && dlg.close(); submit(); } }
   else c.textContent = mins(s);
 }
-setInterval(tick, 1000);
-document.addEventListener('visibilitychange', () => { if (document.hidden && st.view === 'quiz' && st.quiz) save(); askNew(); });
+setInterval(() => { look(); tick(); }, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); else if (st.view === 'quiz' && st.quiz) save(); askNew(); });
+addEventListener('pageshow', look); addEventListener('focus', look);
+/* another tab was opened, or a page from an older version saved something: that one must not win */
+addEventListener('storage', e => { if (e.key === HOLD) look(); else if (e.key === KEY && home && ours()) save(); });
 setInterval(askNew, 300000);
 
 /* ---------- quiz ---------- */
@@ -341,7 +381,17 @@ async function send() {
     Object.assign(r, d, { unsent: false }); save(); if (st.view === 'result' || st.view === 'home') render(); scores(); askFb(r);
   } catch (e) { r.unsent = e.message || 'Please try again.'; save(); render(); }
 }
-async function scores() { try { const d = await call('me', { token: st.me.token }); mine = d.scores; open = d.open; learn = d.learn || {}; lost = false; } catch (e) { lost = !mine; if (/sign in again/.test(e.message)) { st.draft = { name: st.me?.name || '', mobile: st.me?.mobile || '', email: st.me?.email || '' }; st.me = null; st.way = 'signup'; say = 'Please sign up once with your mobile number. Your old scores will stay.'; return go('login'); } } if (st.view === 'home') render(); }
+async function scores() {
+  try { const d = await call('me', { token: st.me.token }); mine = d.scores; open = d.open; learn = d.learn || {}; lost = false; }
+  catch (e) {
+    lost = !mine; const up = /sign in again/.test(e.message);
+    if (!asleep && !staff() && (up || /log in again/.test(e.message))) {
+      st.draft = { name: st.me?.name || '', mobile: st.me?.mobile || '', email: st.me?.email || '' }; st.me = null; st.way = up ? 'signup' : 'login';
+      say = up ? 'Please sign up once with your mobile number. Your old scores will stay.' : 'Please log in again. A code will come to your e-mail.'; return go('login');
+    }
+  }
+  if (st.view === 'home') render();
+}
 function askFinish() {
   const z = st.quiz, open = z.qs.filter(q => z.ans[q.k] === undefined), n = open.length, pr = z.mode === 'practice';
   if (!n) return note(pr ? 'Finish this practice?' : 'Submit your test?', pr ? 'You have answered all the questions.' : `All ${z.qs.length} questions are answered. You cannot change them after this.`, `<div class="two"><button class="btn line" data-a="shut">Go back</button><button class="btn gold" data-a="send">${pr ? 'Finish' : 'Submit'}</button></div>`);
@@ -354,8 +404,9 @@ function askFinish() {
 /* ---------- actions ---------- */
 const A = {
   shut: () => dlg.close(),
+  here: () => { take(); mine = null; lost = false; open = {}; learn = {}; busy = false; start(); },
   rescore: () => { lost = false; render(); scores(); },
-  upd: () => { if (st.view === 'quiz' && st.quiz) park(); save(); },   // the link itself opens the new page
+  upd: () => { if (!asleep && st.view === 'quiz' && st.quiz) park(); save(); },   // the link itself opens the new page
   tab: b => { st.tab = b.dataset.t; save(); render(); },
   open: b => {
     if (st.view === 'result' && st.result?.quiz?.mod) st.mod = st.result.quiz.mod;
@@ -405,19 +456,19 @@ const A = {
   redo: () => { const r = st.result, bad = r.quiz.qs.filter(q => (r.quiz.mode !== 'practice' || r.quiz.ans[q.k] !== undefined) && r.quiz.ans[q.k] !== r.review[q.k].a).map(q => ({ ...q, ...r.review[q.k] })); begin({ mod: r.quiz.mod, kind: 'again', again: true, id: r.id, mode: 'practice', qs: bad, learn: r.learn }); },
   out: () => {
     const z = st.quiz, wait = st.result?.unsent; A.sure = () => { dlg.close(); A.clear(); };
-    note('Sign out?', z ? `Your unfinished ${z.id} will be removed. To finish it later, do not sign out: just close this page.` : wait ? 'Your last test is not sent yet. If you sign out now, its score will be lost.' : `Your scores are saved. ${home.check ? 'You will need a new code to log in again.' : 'You can log in again with your e-mail.'}`,
+    note('Sign out?', z ? `Your unfinished ${z.id} will be removed. To finish it later, do not sign out: just close this page.` : wait ? 'Your last test is not sent yet. If you sign out now, its score will be lost.' : 'Your scores are saved. You will need a new code to log in again.',
       '<div class="two"><button class="btn line" data-a="shut">Go back</button><button class="btn" data-a="sure">Sign out</button></div>');
   },
   clear: () => { const signed = st.me; st.me = null; st.quiz = null; st.result = null; st.mod = ''; st.rep = {}; mine = null; lost = false; open = {}; learn = {}; if (signed) { st.draft = { name: '', mobile: '', email: '' }; st.way = 'login'; } go('login'); },
   way: b => { st.way = b.dataset.t; say = ''; save(); render(); },
   edit: () => go('login'),
   have: () => { if (!waiting()) { st.sent = null; go('login'); return fail({ message: 'That code is too old now. Please ask for a new one.' }); } st.draft.email = st.sent.email; go('code'); $('#code').focus(); },
-  again: b => hold(b, 'Sending', async () => { const d = await call(way(), st.draft); $('#err').textContent = ''; if (d.token) enter(d); else { st.sent = { email: st.draft.email, t: Date.now() }; save(); render(); $('#live').textContent = 'A new code is sent'; } }),
+  again: b => hold(b, 'Sending', async () => { await call(way(), st.draft); $('#err').textContent = ''; st.sent = { email: st.draft.email, t: Date.now() }; save(); render(); $('#live').textContent = 'A new code is sent'; }),
   more: b => { more[b.dataset.k] = 1; render(); },
-  pin: () => go('pin'), back: () => { teach = null; tmod = ''; pin = ''; find = ''; more = {}; go(st.me ? 'home' : 'login'); },
+  pin: () => go('pin'), back: () => { teach = null; tmod = ''; pin = ''; find = ''; more = {}; take(); if (st.view === 'quiz' && st.quiz) st.quiz.limit ? park() : away(); go(st.me ? 'home' : 'login'); if (st.me && !mine) scores(); },
   reload: b => hold(b, 'Loading', async () => { teach = await call('teacher', { pin, module: tmod || undefined, refresh: true }); home = await call('home'); render(); })
 };
-function enter(d) { st.sent = null; st.me = { name: d.name, mobile: d.mobile, email: d.email, token: d.token, limited: d.limited }; say = ''; mine = null; lost = false; open = {}; learn = {}; st.mod = ''; st.tab = 'sets'; go('home'); scores(); }
+function enter(d) { st.sent = null; st.me = { name: d.name, mobile: d.mobile, email: d.email, token: d.token }; say = ''; mine = null; lost = false; open = {}; learn = {}; st.mod = ''; st.tab = 'sets'; go('home'); scores(); }
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b); });
 ['copy', 'cut', 'contextmenu', 'dragstart'].forEach(n => document.addEventListener(n, e => { const t = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (t?.closest?.('.wm') && !t.closest('input,textarea')) e.preventDefault(); }));
 document.addEventListener('input', e => {
@@ -430,25 +481,34 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('submit', e => {
   e.preventDefault(); $('#err').textContent = '';
-  if (st.view === 'login') hold($('#go'), 'Please wait', async () => { const d = await call(way(), st.draft); say = ''; if (d.token) enter(d); else if (d.signup) { st.way = 'signup'; say = 'This e-mail is not signed up yet. Please fill in your name and mobile number.'; go('login'); $('#name').focus(); } else { st.sent = { email: st.draft.email, t: Date.now() }; go('code'); $('#code').focus(); } });
+  if (st.view === 'login') hold($('#go'), 'Please wait', async () => { const d = await call(way(), st.draft); say = ''; if (d.signup) { st.way = 'signup'; say = 'This e-mail is not signed up yet. Please fill in your name and mobile number.'; go('login'); $('#name').focus(); } else { st.sent = { email: st.draft.email, t: Date.now() }; go('code'); $('#code').focus(); } });
   else if (st.view === 'code') { const code = $('#code').value; hold($('#go'), 'Checking', async () => { enter(await call('code', { ...st.draft, code })); }); }
   else if (st.view === 'pin') { pin = $('#pinbox').value; hold($('#go'), 'Opening', async () => { teach = await call('teacher', { pin }); go('teacher'); }); }
 });
 document.addEventListener('keydown', e => {
-  if (st.view !== 'quiz' || dlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (asleep || st.view !== 'quiz' || dlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
   const i = L.toLowerCase().indexOf(e.key.toLowerCase()), n = i >= 0 && e.key.length === 1 ? i : +e.key - 1;
   if (e.key === 'ArrowRight' && st.quiz.at < st.quiz.qs.length - 1) A.next(); else if (e.key === 'ArrowLeft' && st.quiz.at) A.prev(); else if (n >= 0 && $('#o' + n) && !$('#o' + n).disabled) { $('#o' + n).focus(); A.pick($('#o' + n)); }
 });
 
 /* ---------- start ---------- */
-async function boot() {
-  try { if (window.trialReady) await window.trialReady; home = await call('home'); }
-  catch (e) { app.innerHTML = `<div class="load"><p>${esc(e.message || 'The app did not open.')}</p><button class="btn" id="re">Try again</button></div>`; $('#re').onclick = boot; return; }
-  if (st.view === 'quiz' && st.quiz && !st.quiz.limit) { const z = st.quiz; z.spent += Math.max(0, (z.beat || z.since) - z.since); z.since = Date.now(); }   // time away is not counted
+/* the time between closing the page and opening it again is not counted, unless the test has a time limit */
+function away() { const z = st.quiz; if (st.view === 'quiz' && z && !z.limit) { z.spent += Math.max(0, (z.beat || z.since) - z.since); z.since = Date.now(); } }
+function start() {
+  if (asleep) return render();
+  away();
   
   render(); if (st.me) scores(); if (st.me && st.result && st.result.unsent) send();
 }
-boot();
+async function boot() {
+  let t = false; try { t = !!sessionStorage.getItem(STAFF); } catch (e) {}
+  if (t) st.view = 'pin'; else take();
+  try { if (window.trialReady) await window.trialReady; home = await call('home'); }
+  catch (e) { app.innerHTML = `<div class="load"><p>${esc(e.message || 'The app did not open.')}</p><button class="btn" id="re">Try again</button></div>`; $('#re').onclick = boot; return; }
+  if (!staff() && !ours()) asleep = true;   // another tab was opened while this one was loading
+  start();
+}
+if (document.prerendering) document.addEventListener('prerenderingchange', boot, { once: true }); else boot();
 }
 </script>
 </body>
