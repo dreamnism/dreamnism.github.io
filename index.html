@@ -134,7 +134,7 @@ textarea{font:inherit;color:inherit;background:var(--card);border:2px solid var(
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MY = '21', L = 'ABCDEF', KEY = 'mfpractice1';
+const MY = '22', L = 'ABCDEF', KEY = 'mfpractice1';
 const DATA = 'https://script.google.com/macros/s/AKfycbzlW0NNliFKhsPPtCc4bGTHu4a4w9ViX2or73Eu6rvSzvwxh_Y37mX6WSAVdzeCEyh2oA/exec';
 const NET = 'No connection. Please check your internet and try again.', SAFE = ['home', 'me', 'quiz', 'ping'];   // these can be asked twice without any harm
 const reach = async body => {
@@ -299,7 +299,7 @@ const V = {
      <div class="${wm('list')}" ${guard()}>${show.map(x => `<article class="rv"><div class="h"><span>Question ${x.i + 1}</span><span class="${x.v === x.a ? 'ok' : x.v === undefined ? '' : 'no'}">${x.v === x.a ? 'Correct' + (cut ? ', +1' : '') : x.v === undefined ? 'Left blank' + (cut ? ', 0' : '') : 'Wrong' + (cut ? ', −' + num(z.cut) : '')}</span></div><p class="qq">${esc(x.q.q)}</p><dl>${x.v !== undefined && x.v !== x.a ? `<dt>Your answer</dt><dd class="no">${L[x.v]}. ${esc(x.q.o[x.v])}</dd>` : ''}<dt>Correct answer</dt><dd class="ok">${L[x.a]}. ${esc(x.q.o[x.a])}</dd></dl><p class="ex">${esc(x.f)}</p>${repBtn(x.q.k)}</article>`).join('') || '<p>Nothing to show here.</p>'}</div></main>`;
   },
   pin: () => `${bar('back', home.app)}<main class="in low"><section class="art"><h1>Teacher page</h1>${$('#art').innerHTML}<p>See the scores of all students and the questions they find hard.</p></section>
-   <form id="f" novalidate><h2>Teacher PIN</h2><p>The PIN is in the Settings tab of your Google Sheet.</p>${window.trialPin ? `<p class="note">Trial copy: the PIN is <strong>${esc(window.trialPin)}</strong>.</p>` : ''}<label for="pinbox">PIN<input id="pinbox" inputmode="numeric" autocomplete="off"></label><p class="err" id="err" role="alert"></p><button class="btn" id="go">Open</button></form></main>`,
+   <form id="f" novalidate><h2>Teacher PIN</h2><p>The PIN is in the Settings tab of your Google Sheet.</p>${window.trialPin ? `<p class="note">Trial copy: the PIN is <strong>${esc(window.trialPin)}</strong>.</p>` : ''}<label for="pinbox">PIN<input id="pinbox" type="password" inputmode="numeric" autocomplete="off"></label><p class="err" id="err" role="alert"></p><button class="btn" id="go">Open</button></form></main>`,
   teacher: () => {
     const t = teach, f = find.toLowerCase(), hit = r => !f || (r.name + ' ' + r.email + ' ' + r.mobile + ' ' + (r.test || '')).toLowerCase().includes(f);
     return `${bar('back', home.app, '', '', '<button data-a="reload">Refresh</button>')}<section class="top"><div class="wrap"><h1>Teacher page</h1></div></section>
