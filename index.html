@@ -11,7 +11,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#F1F8F5,#071F1C);--card:light-dark(#FFFFFF,#0E302B);--ink:light-dark(#12312C,#E9F5F0);--soft:light-dark(#4B6761,#A6C5BC);--line:light-dark(#CFE3DB,#23504A);
---deep:light-dark(#0B4A42,#0A3B35);--green:light-dark(#0B7D62,#35B892);--greenbg:light-dark(#DDF2E9,#114A3E);--gold:#F7B32B;--red:light-dark(#BF3A22,#FF9C86);--redbg:light-dark(#FCE7E1,#4A241C);--onacc:light-dark(#FFFFFF,#052620)}
+--deep:light-dark(#0B4A42,#0A3B35);--green:light-dark(#0B7D62,#35B892);--greenbg:light-dark(#DDF2E9,#114A3E);--gold:#F7B32B;--red:light-dark(#BF3A22,#FF9C86);--redbg:light-dark(#FCE7E1,#4A241C);--onacc:light-dark(#FFFFFF,#052620);
+/* attempt progress: attempted, not attempted, mark for later */
+--done:#0B7D62;--todo:#C9341C;--later:#F08A12}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Mukta,"Noto Sans",system-ui,sans-serif;overflow-x:clip}
@@ -62,9 +64,9 @@ input{background:var(--card);border:2px solid var(--line);border-radius:12px;min
 /* quiz */
 .qtop{position:sticky;top:0;z-index:3;background:#0B4A42;color:#fff}.qtop .in1{width:min(820px,100%);margin:auto;padding:8px 14px 10px;display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center}
 .qtop button{background:#ffffff1f;border:0;border-radius:10px;min-height:44px;padding:0 14px;color:#fff;font-weight:600}.qtop b{font-size:18px}.qtop .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qtop .c{font-variant-numeric:tabular-nums;font-weight:700;grid-row:2;line-height:1.2}.qtop .t{grid-row:1;line-height:1.3}.acts{grid-column:2;grid-row:1/3;display:flex;gap:8px}.qtop .low{color:#FFD166}
-.qtop .bar{grid-column:1/-1;grid-row:3;margin-top:8px;background:#ffffff2e;height:6px}@media(max-width:560px){.qtop b.t{font-size:16px}.qtop button{padding:0 11px}}
+.qtop .bar{grid-column:1/-1;grid-row:3;margin-top:8px;background:#E5593F;height:6px;display:flex}.qtop .bar b{border-radius:0;background:#35B892}.qtop .bar b+b{background:#FFA63D}@media(max-width:560px){.qtop b.t{font-size:16px}.qtop button{padding:0 11px}}
 .qtop .hm{display:inline-flex;gap:7px;align-items:center;padding-left:11px}.hm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;flex:none}.qtop.one .t{grid-row:1/3}.qtop.one .in1{width:min(1080px,100%);padding-inline:18px}@media(max-width:560px){.qtop b.t{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}.qtop .hm{padding-left:9px;gap:5px}.acts{gap:6px}}.qtop.one+.top{padding-top:10px}.in.low{min-height:calc(100vh - 62px)}@media(max-width:780px){.in.low{min-height:0}}
-.quiz{width:min(820px,100%);margin:auto;padding:22px 18px 120px;display:grid;gap:18px}
+.quiz{width:min(820px,100%);margin:0 auto;padding:22px 18px 120px;display:grid;gap:18px}
 .qh{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-weight:600}
 .q{font-size:clamp(20px,2.6vw,24px);font-weight:600;line-height:1.4;white-space:pre-line;overflow-wrap:anywhere}
 .ops{display:grid;gap:10px}
@@ -75,8 +77,25 @@ input{background:var(--card);border:2px solid var(--line);border-radius:12px;min
 .why{background:var(--card);border-radius:14px;padding:16px 18px;display:grid;gap:6px}.why p{white-space:pre-line}
 .qbot{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:3;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}.qbot div{width:min(792px,100%);margin:auto;display:grid;grid-template-columns:1fr auto 1fr;gap:10px}.qbot .btn{padding-inline:12px}
 dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);padding:22px;width:min(560px,calc(100% - 28px));max-height:86vh;overflow:auto}dialog::backdrop{background:#04211dbf}dialog h2{font-size:23px;margin-bottom:8px}.dl{display:grid;gap:14px}.dl .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dl .two .btn{padding-inline:8px}
-.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}.pal button{border:2px solid var(--line);background:none;border-radius:10px;min-height:46px;font-weight:700;position:relative}.pal .on{background:var(--greenbg);border-color:var(--green)}.pal .no{background:var(--redbg);border-color:var(--red)}.pal .cur{box-shadow:0 0 0 3px var(--gold)}.pal .fl::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:var(--gold)}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--soft);font-size:15px}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:8px}.pal button{border:0;border-radius:9px;min-height:46px;padding:0;font-weight:700;font-variant-numeric:tabular-nums;position:relative;background:var(--todo);color:#fff}.pal .done{background:var(--done)}.pal .later{background:var(--later);color:#2B1700}
+.pal .cur{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
+/* a small sign in the corner: a dot for every answered question, a cross for a wrong answer in practice. So the list can be read without the colours too. */
+.pal .has::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:currentColor}.pal .bad::after{content:"\00d7";top:-1px;right:4px;width:auto;height:auto;background:none;font-size:17px;line-height:1.1}
+.tally{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:auto auto auto;justify-content:space-between;gap:8px;font-size:15px;line-height:1.1}.tally li{display:flex;gap:7px;align-items:center}.tally b{min-width:32px;border-radius:99px;padding:4px 7px 3px;text-align:center;font-variant-numeric:tabular-nums;background:var(--todo);color:#fff}.tally .done b{background:var(--done)}.tally .later b{background:var(--later);color:#2B1700}
+/* on a phone the numbers are a strip above the question. On a wide screen they stand at the left edge, in two columns. */
+.desk{display:flex;flex-direction:column}.prog{order:-1;display:grid;gap:9px;padding-top:12px}.prog h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.prog .pal{display:flex;gap:7px;overflow-x:auto;overscroll-behavior:contain;padding:5px 18px;position:relative;scrollbar-width:none}.prog .pal::-webkit-scrollbar{display:none}.prog .pal button{flex:0 0 44px;min-height:42px}.prog .pal .cur{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--ink)}.prog .tally{padding:0 18px}@media(max-width:480px){.tally{font-size:14px}.prog .tally{gap:5px}.prog .tally span{width:62px}dialog .tally{grid-template-columns:repeat(3,1fr)}dialog .tally li{flex-direction:column;gap:5px;text-align:center}}@media(max-width:355px){.prog .tally{grid-template-columns:repeat(3,1fr)}.prog .tally li{flex-direction:column;gap:4px;text-align:center}.prog .tally span{width:auto}.qbot .btn{padding-inline:4px;font-size:16px}}
+@media (min-width:700px) and (min-height:460px){
+.desk{display:grid;grid-template-columns:184px minmax(0,1fr)}.desk .quiz{grid-column:2;grid-row:1}
+.prog{grid-column:1;grid-row:1;align-self:start;position:sticky;top:76px;height:calc(100vh - 76px);height:calc(100dvh - 76px);display:flex;flex-direction:column;gap:12px;padding:18px 0 0;background:var(--card);border-right:1px solid var(--line)}
+.prog h2{position:static;width:auto;height:auto;clip-path:none;font-size:18px;padding:0 16px}.prog .tally{grid-template-columns:1fr;gap:7px;padding:0 16px}
+.prog .pal{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:36px;align-content:start;gap:7px;overflow:hidden auto;padding:6px 16px 16px;border-top:1px solid var(--line);scrollbar-width:thin}.prog .pal::-webkit-scrollbar{display:block;width:8px}.prog .pal::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}.prog .pal button{min-height:0}.prog .pal .cur{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ink)}
+.desk .qbot{left:184px}.qtop:not(.one) .in1{width:100%;padding-inline:18px}}
+@media print{.prog{display:none}}
+.key{color:var(--soft);font-size:15px}
+/* the button that marks a question for later */
+.lat{flex:none;display:inline-flex;gap:7px;align-items:center;min-height:44px;border:2px solid var(--later);border-radius:99px;padding:2px 15px 2px 12px;background:none;color:var(--ink);font-weight:700;font-size:16px}.lat svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linejoin:round;flex:none}.lat[aria-pressed=true]{background:var(--later);color:#2B1700}.lat[aria-pressed=true] svg{fill:currentColor}
+.qh small{display:block;font-size:15px;font-weight:400;line-height:1.3}.qh{gap:10px;line-height:1.25}
+.neg{margin-top:16px;background:var(--card);border-radius:16px;padding:14px 18px;display:grid;gap:2px}.neg span{color:var(--soft)}
 /* result */
 .res{background:#0B4A42;color:#fff;padding:26px 0 30px}.res .wrap{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center}.ring{width:148px;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;font-weight:800;font-size:38px;line-height:1;background:radial-gradient(#0B4A42 62%,#0000 63%),conic-gradient(var(--gold) calc(var(--p)*1%),#ffffff2e 0)}
 .res h1{font-size:clamp(26px,4vw,38px)}.res p{color:#CFEBDF;font-size:18px;margin-top:6px}.res .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.res .btn.line{color:#fff;box-shadow:inset 0 0 0 2px #fff8}
@@ -115,7 +134,7 @@ textarea{font:inherit;color:inherit;background:var(--card);border:2px solid var(
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MY = '20', L = 'ABCDEF', KEY = 'mfpractice1';
+const MY = '21', L = 'ABCDEF', KEY = 'mfpractice1';
 const DATA = 'https://script.google.com/macros/s/AKfycbzlW0NNliFKhsPPtCc4bGTHu4a4w9ViX2or73Eu6rvSzvwxh_Y37mX6WSAVdzeCEyh2oA/exec';
 const NET = 'No connection. Please check your internet and try again.', SAFE = ['home', 'me', 'quiz', 'ping'];   // these can be asked twice without any harm
 const reach = async body => {
@@ -133,9 +152,14 @@ const day = t => { const m = /^(\d+)-(\d+)-(\d+) (\d+):(\d+)/.exec(t); if (!m) r
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
 const picked = () => home.modules.length === 1 ? home.modules[0] : home.modules.find(m => m.id === st.mod);
 const num = n => String(Math.round(n * 100) / 100);
-const cutText = c => c === .25 ? 'a quarter mark' : c === .5 ? 'half a mark' : c === 1 ? '1 mark' : num(c) + ' mark';
+const cutText = c => num(c) + ' mark';
 const locked = (m, set) => m.paid && !(open[m.id] && open[m.id].open) && !(set && m.free.includes(set));
 const choose = (id, on, first) => `<select id="${id}">${first ? `<option value="" disabled ${on ? '' : 'selected'}>${first}</option>` : ''}${home.modules.map(m => `<option ${m.id === on ? 'selected' : ''}>${esc(m.id)}</option>`).join('')}</select>`;
+/* attempt progress. A question that is marked for later is orange, also when it has an answer. */
+const look3 = (z, q) => z.flag[q.k] ? 'later' : z.ans[q.k] === undefined ? 'todo' : 'done';
+const tally = z => { const n = { done: 0, todo: 0, later: 0 }; z.qs.forEach(q => { n[z.ans[q.k] === undefined ? 'todo' : 'done']++; if (z.flag[q.k]) n.later++; }); return n; };   // a marked question is counted in both: attempted or not, and marked
+const tallyRow = n => `<ul class="tally">${[['done', 'Attempted'], ['todo', 'Not attempted'], ['later', 'Mark for later']].map(([k, t]) => `<li class="${k}"><b>${n[k]}</b><span>${t}</span></li>`).join('')}</ul>`;
+const boxes = z => z.qs.map((q, i) => { const k = look3(z, q), v = z.ans[q.k], has = v !== undefined, bad = has && z.mode === 'practice' && v !== q.a; return `<button data-a="jump" data-i="${i}" class="${k}${has ? ' has' : ''}${bad ? ' bad' : ''}${i === z.at ? ' cur' : ''}" ${i === z.at ? 'aria-current="true" ' : ''}aria-label="Question ${i + 1}, ${has ? 'attempted' : 'not attempted'}${bad ? ', wrong' : ''}${k === 'later' ? ', mark for later' : ''}">${i + 1}</button>`; }).join('');
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 
 /* ---------- state: kept on this phone so that nothing is lost if the page closes ---------- */
@@ -158,6 +182,7 @@ const go = view => { st.view = view; try { staff() ? sessionStorage.setItem(STAF
 /* ---------- screens ---------- */
 const OUT = '<button data-a="out">Sign out</button>';
 const bar = (act, title, after = '', under = '', before = '') => `<header class="qtop ${under ? '' : 'one'}"><div class="in1"><b class="t">${esc(title)}</b>${under}<span class="acts">${before}<button class="hm" data-a="${act}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.8V20h13V9.8M10 20v-6h4v6"/></svg>Home</button>${after}</span></div></header>`;
+const MARK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12V21l-6-4.6L6 21z"/></svg>';
 const FLAG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h13l-3 4.5L18 13H5"/></svg>';
 const repBtn = k => st.rep?.[k] ? `<button class="rep" disabled>${FLAG}Reported</button>` : `<button class="rep" data-a="report" data-k="${esc(k)}">${FLAG}Report a mistake</button>`;
 /* why a chapter is on the list */
@@ -241,23 +266,24 @@ const V = {
       ${locked(m, s.id) ? key : `<div class="two"><button class="btn" data-a="open" data-k="set" data-i="${i}" data-m="test">Take test</button><button class="btn line" data-a="open" data-k="set" data-i="${i}" data-m="practice">Practice</button></div>`}</article>`).join('')}</div>`
       : st.tab === 'chapters' ? `<div class="list">${m.chapters.map((s, i) => `<article class="row"><div><h3>${esc(s.id)}</h3><p class="n">${plural(s.count, 'question')}${(learn[m.id]?.list || []).some(x => x.ch === s.id && x.why === 'past') ? ' <span class="pri" style="margin-left:6px">Learn first</span>' : ''}</p></div>${locked(m) ? key.replace('Open this module', 'Open') : `<button class="btn line" data-a="open" data-k="chapter" data-i="${i}" data-m="practice">Practice</button>`}</article>`).join('')}</div>`
       : `${mine && own.length ? learnBox(learn[m.id], m) : ''}<div class="list">${!mine ? (lost ? '<p>Your scores did not load. They are safe. Please check your internet.</p><button class="btn" style="justify-self:start" data-a="rescore">Try again</button>' : '<p>Loading your scores</p>') : own.length ? own.map(r => `<article class="row"><div><h3>${esc(r.test)}</h3><p class="n">${esc(r.mode)}, ${esc(day(r.time))}</p><p class="n">${m.cut && r.mode === 'Test' ? `${num(r.marks)} of ${r.total} marks, ${r.score} right,` : `${r.score} of ${r.total} correct`} in ${esc(spent(r.secs))}</p></div><span class="pc">${r.percent}%${r.pass === null || r.pass === undefined ? '' : `<small>${r.pass ? 'Pass' : 'Not yet'}</small>`}</span></article>`).join('') : `<p>You have no scores in ${esc(m.id)} yet. Take a test in the Sets tab, and your score will be here.</p>`}</div>`;
-    const rule = m && st.tab === 'sets' ? `Test: marks and answers at the end.${m.pass ? ` The pass mark is ${m.pass}%.` : ''}${m.cut ? ` A wrong answer cuts ${cutText(m.cut)}, and you can leave a question blank.` : ''} Practice: the answer comes after each question.` : m && st.tab === 'chapters' ? 'The answer and the reason come after each question.' : '', seen = home.protect && m && st.tab !== 'scores' ? ' Your name and mobile number show lightly on the questions.' : '';
+    const rule = m && st.tab === 'sets' ? `Test: marks and answers at the end.${m.pass && !m.cut ? ` The pass mark is ${m.pass}%.` : ''} Practice: the answer comes after each question${m.cut ? ', and no marks are cut' : ''}.` : m && st.tab === 'chapters' ? 'The answer and the reason come after each question.' : '', seen = home.protect && m && st.tab !== 'scores' ? ' Your name and mobile number show lightly on the questions.' : '';
     return `<header class="top"><div class="wrap"><div><h1>${esc(home.app)}</h1><span>${esc(st.me.name)}</span></div><button class="link" data-a="out">Sign out</button></div></header>
      <main class="wrap"><div class="pick"><label for="mod">Module${choose('mod', m && m.id, 'Select your module')}</label></div>
      ${st.result && st.result.unsent ? `<div class="warn"><span>Your ${esc(st.result.id)} test is not sent yet.</span><button class="btn" data-a="resend">Send now</button></div>` : ''}
      ${q ? `<div class="warn" style="background:var(--greenbg)"><span><strong>${esc(q.id)}</strong>: you stopped at question ${q.at + 1} of ${q.qs.length}.</span><span style="display:flex;gap:10px"><button class="btn" data-a="resume">Continue</button><button class="btn line" data-a="leave">Remove</button></span></div>` : ''}
      ${m ? `<div class="tabs" role="tablist">${[['sets', 'Sets'], ['chapters', 'Chapters'], ['scores', 'My scores']].map(([k, t]) => `<button role="tab" id="tab-${k}" aria-selected="${st.tab === k}" data-a="tab" data-t="${k}">${t}</button>`).join('')}</div>` : '<p class="hint">Choose a module above. Its sets, chapters and your scores will open here.</p>'}
-     ${body}<p class="foot"><span>${esc(rule + seen)}</span></p></main>`;
+     ${m && m.cut && st.tab === 'sets' ? `<div class="neg"><strong>${num(m.cut * 100)}% negative marking in tests</strong><span>Right answer +1, wrong answer −${num(m.cut)}, not attempted 0.${m.pass ? ` The pass mark is ${m.pass}%.` : ''}</span></div>` : ''}${body}<p class="foot"><span>${esc(rule + seen)}</span></p></main>`;
   },
   quiz: () => {
-    const z = st.quiz, q = z.qs[z.at], v = z.ans[q.k], pr = z.mode === 'practice', shown = pr && v !== undefined, last = z.at === z.qs.length - 1, n = Object.keys(z.ans).length;
-    return `${bar('pause', z.id, OUT, `<span class="c" id="clock"></span><div class="bar"><b style="width:${n / z.qs.length * 100}%"></b></div>`)}
-     <main class="${wm('quiz')}" ${guard()}><div class="qh"><span>Question ${z.at + 1} of ${z.qs.length}</span>${pr ? `<span>${z.qs.filter(x => z.ans[x.k] === x.a).length} correct so far</span>` : `<button class="link" data-a="flag" aria-pressed="${!!z.flag[q.k]}">${z.flag[q.k] ? 'Remove mark' : 'Mark to check later'}</button>`}</div>
+    const z = st.quiz, q = z.qs[z.at], v = z.ans[q.k], pr = z.mode === 'practice', shown = pr && v !== undefined, last = z.at === z.qs.length - 1, n = tally(z), part = k => (z.qs.filter(x => look3(z, x) === k).length / z.qs.length * 100).toFixed(2), mark = !!z.flag[q.k], wrong = z.qs.filter(x => z.ans[x.k] !== undefined && z.ans[x.k] !== x.a).length;
+    return `${bar('pause', z.id, OUT, `<span class="c" id="clock"></span><div class="bar"><b style="width:${part('done')}%"></b><b style="width:${part('later')}%"></b></div>`)}
+     <div class="desk"><main class="${wm('quiz')}" ${guard()}><div class="qh"><span>Question ${z.at + 1} of ${z.qs.length}${pr ? `<small>${z.qs.filter(x => z.ans[x.k] === x.a).length} right, ${wrong} wrong so far</small>` : z.cut ? `<small>Right +1, wrong −${num(z.cut)}</small>` : ''}</span><button class="lat" id="lat1" data-a="flag" aria-pressed="${mark}">${MARK}${mark ? 'Marked for later' : 'Mark for later'}</button></div>
      <h1 class="q" id="qq" tabindex="-1">${esc(q.q)}</h1>
      <div class="ops" role="group" aria-labelledby="qq">${q.o.map((t, i) => { const ok = shown && i === q.a, no = shown && i === v && v !== q.a; return `<button class="op ${ok ? 'ok' : no ? 'no' : !shown && v === i ? 'on' : ''}" id="o${i}" data-a="pick" data-i="${i}" ${shown ? 'disabled' : `aria-pressed="${v === i}"`}><i>${L[i]}</i><span>${esc(t)}</span><em>${ok ? 'Correct' : no ? 'Your answer' : ''}</em></button>`; }).join('')}</div>
      ${shown ? `<section class="why"><h2 style="font-size:20px">${v === q.a ? 'Correct' : 'Not correct. The answer is ' + L[q.a] + '.'}</h2><p>${esc(q.f)}</p></section>` : ''}
      <div class="under">${!pr && z.all === false && v !== undefined ? '<button class="link" data-a="wipe">Clear my answer</button>' : ''}${repBtn(q.k)}</div></main>
-     <nav class="qbot"><div><button class="btn line" data-a="prev" ${z.at ? '' : 'disabled'}>Previous</button><button class="btn line" data-a="pal">All questions</button><button class="btn ${last ? 'gold' : ''}" id="next" data-a="${last ? 'finish' : 'next'}">${last ? (pr ? 'Finish' : 'Submit') : 'Next'}</button></div></nav>`;
+     <nav class="qbot" aria-label="Previous and next question"><div><button class="btn line" data-a="prev" ${z.at ? '' : 'disabled'}>Previous</button><button class="btn line" data-a="pal">All questions</button><button class="btn ${last ? 'gold' : ''}" id="next" data-a="${last ? 'finish' : 'next'}">${last ? (pr ? 'Finish' : 'Submit') : 'Next'}</button></div></nav>
+     <nav class="prog" aria-label="Attempt Progress"><h2>Attempt Progress</h2>${tallyRow(n)}<div class="pal" id="pal" data-at="${z.at}">${boxes(z)}</div></nav></div>`;
   },
   result: () => {
     const r = st.result, z = r.quiz;
@@ -266,11 +292,11 @@ const V = {
     const left = items.filter(x => x.v === undefined), bad = items.filter(x => x.v !== undefined && x.v !== x.a), good = items.filter(x => x.v === x.a), mis = [...bad, ...left].sort((x, y) => x.i - y.i), ofCh = filter.startsWith('c:') ? filter.slice(2) : '', M = home.modules.find(x => x.id === z.mod) || (z.mod ? null : home.modules[0]), show = ofCh ? mis.filter(x => r.review[x.q.k]?.c === ofCh) : filter === 'wrong' ? bad : filter === 'right' ? good : filter === 'blank' ? left : items, again = bad.length + left.length;
     const cut = z.mode !== 'practice' && z.cut, judged = r.pass === true || r.pass === false;
     return `${bar('home', r.id, OUT)}<section class="res"><div class="wrap"><div class="ring" style="--p:${pc}">${pc}%</div><div><h1>${cut ? `${num(r.marks)} of ${r.total} marks` : `${r.score} of ${r.total} correct`}</h1>${judged ? `<p class="mark ${r.pass ? 'yes' : ''}">${r.pass ? 'Pass' : 'Not yet'}<span>The pass mark is ${z.pass ?? home.modules[0].pass}%.</span></p>` : ''}
-     ${cut ? `<p>${good.length} right, ${bad.length} wrong${left.length ? `, ${left.length} left blank` : ''}. ${bad.length ? `${num(bad.length * z.cut)} marks cut for wrong answers.` : 'No marks cut.'}</p>` : ''}<p>${esc(r.id)}, ${z.mode === 'practice' ? 'practice' : 'test'}. Time taken: ${esc(spent(r.secs))}.</p><div class="go">${again ? `<button class="btn gold" data-a="redo">Practice the ${again} ${!left.length ? 'wrong' : !bad.length ? 'blank' : 'wrong and blank'}</button>` : ''}${z.again ? '' : '<button class="btn line" data-a="pic">Save my result</button>'}</div></div></div></section>
+     ${cut ? `<p>${good.length} right (+${good.length}), ${bad.length} wrong (${bad.length ? '−' + num(bad.length * z.cut) : 0})${left.length ? `, ${left.length} left blank (0)` : ''}. Negative marking is ${num(z.cut * 100)}%.</p>` : ''}<p>${esc(r.id)}, ${z.mode === 'practice' ? 'practice' : 'test'}. Time taken: ${esc(spent(r.secs))}.</p><div class="go">${again ? `<button class="btn gold" data-a="redo">Practice the ${again} ${!left.length ? 'wrong' : !bad.length ? 'blank' : 'wrong and blank'}</button>` : ''}${z.again ? '' : '<button class="btn line" data-a="pic">Save my result</button>'}</div></div></div></section>
      <main class="wrap">${learnBox(r.learn, M, c => mis.filter(x => r.review[x.q.k]?.c === c).length)}
      <section class="fb" aria-label="Feedback">${r.fb?.done ? `<p role="status"><strong>Thank you for your feedback.</strong> ${starText(r.fb.stars)}</p>` : `<div class="ask"><h2>How was this ${z.mode === 'practice' ? 'practice' : 'test'}?</h2>${starRow(r.fb?.stars || 0, true)}</div>${r.fb ? `<label for="fbt">What should we improve? (if you want)<textarea id="fbt" maxlength="500" rows="2">${esc(r.fbt)}</textarea></label><button class="btn" data-a="fsend">Send feedback</button>` : ''}`}</section>
      <div class="fil" id="fil" role="group" aria-label="Show">${[['all', 'All ' + items.length], ['wrong', 'Wrong ' + bad.length], ...(left.length ? [['blank', 'Blank ' + left.length]] : []), ['right', 'Correct ' + good.length]].map(([k, t]) => `<button data-a="fil" data-t="${k}" aria-pressed="${filter === k}">${t}</button>`).join('')}${ofCh ? `<button data-a="fil" data-t="${esc(filter)}" aria-pressed="true">Mistakes in ${esc(ofCh)}</button>` : ''}</div>
-     <div class="${wm('list')}" ${guard()}>${show.map(x => `<article class="rv"><div class="h"><span>Question ${x.i + 1}</span><span class="${x.v === x.a ? 'ok' : x.v === undefined ? '' : 'no'}">${x.v === x.a ? 'Correct' : x.v === undefined ? 'Left blank' : 'Wrong'}</span></div><p class="qq">${esc(x.q.q)}</p><dl>${x.v !== undefined && x.v !== x.a ? `<dt>Your answer</dt><dd class="no">${L[x.v]}. ${esc(x.q.o[x.v])}</dd>` : ''}<dt>Correct answer</dt><dd class="ok">${L[x.a]}. ${esc(x.q.o[x.a])}</dd></dl><p class="ex">${esc(x.f)}</p>${repBtn(x.q.k)}</article>`).join('') || '<p>Nothing to show here.</p>'}</div></main>`;
+     <div class="${wm('list')}" ${guard()}>${show.map(x => `<article class="rv"><div class="h"><span>Question ${x.i + 1}</span><span class="${x.v === x.a ? 'ok' : x.v === undefined ? '' : 'no'}">${x.v === x.a ? 'Correct' + (cut ? ', +1' : '') : x.v === undefined ? 'Left blank' + (cut ? ', 0' : '') : 'Wrong' + (cut ? ', −' + num(z.cut) : '')}</span></div><p class="qq">${esc(x.q.q)}</p><dl>${x.v !== undefined && x.v !== x.a ? `<dt>Your answer</dt><dd class="no">${L[x.v]}. ${esc(x.q.o[x.v])}</dd>` : ''}<dt>Correct answer</dt><dd class="ok">${L[x.a]}. ${esc(x.q.o[x.a])}</dd></dl><p class="ex">${esc(x.f)}</p>${repBtn(x.q.k)}</article>`).join('') || '<p>Nothing to show here.</p>'}</div></main>`;
   },
   pin: () => `${bar('back', home.app)}<main class="in low"><section class="art"><h1>Teacher page</h1>${$('#art').innerHTML}<p>See the scores of all students and the questions they find hard.</p></section>
    <form id="f" novalidate><h2>Teacher PIN</h2><p>The PIN is in the Settings tab of your Google Sheet.</p>${window.trialPin ? `<p class="note">Trial copy: the PIN is <strong>${esc(window.trialPin)}</strong>.</p>` : ''}<label for="pinbox">PIN<input id="pinbox" inputmode="numeric" autocomplete="off"></label><p class="err" id="err" role="alert"></p><button class="btn" id="go">Open</button></form></main>`,
@@ -310,11 +336,19 @@ function render() {
   if (st.view === 'quiz' && !st.quiz || st.view === 'result' && !st.result) st.view = 'home';
   if (st.view === 'teacher' && !teach) st.view = 'pin';
   const id = document.activeElement && document.activeElement.id;
+  const was = $('#pal'), from = was && [was.dataset.at, was.scrollTop, was.scrollLeft];
   app.innerHTML = V[st.view]();
+  aim(from);
   document.title = st.view === 'quiz' ? st.quiz.id : home.app;
   if (id && id !== 'app') document.getElementById(id)?.focus({ preventScroll: true });
   tick(); steps();
 }
+function aim(from) {
+  const p = $('#pal'), c = p && p.querySelector('.cur'); if (!c) return;
+  if (from && from[0] === p.dataset.at) { p.scrollTop = from[1]; p.scrollLeft = from[2]; }
+  else { p.scrollTop = c.offsetTop - (p.clientHeight - c.offsetHeight) / 2; p.scrollLeft = c.offsetLeft - (p.clientWidth - c.offsetWidth) / 2; }
+}
+let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; aim(); } });   // only when the screen is turned, not when a phone hides its address bar
 const fail = e => { const m = e.message || 'Something went wrong. Please try again.'; if ($('#err')) $('#err').textContent = m; else note('Please note', m); };
 function note(h, t, more = '', byBack = false) { if (asleep) return; ask = byBack; dlg.innerHTML = `<div class="dl"><h2>${esc(h)}</h2><p>${esc(t)}</p>${more || '<button class="btn" data-a="shut">OK</button>'}</div>`; if (!dlg.open) dlg.showModal(); steps(); }
 async function hold(btn, text, fn) { if (busy) return; busy = true; const b = btn && btn.isConnected ? btn : null, was = b && b.textContent; if (b) { b.disabled = true; b.textContent = text; } try { await fn(); } catch (e) { fail(e); } finally { busy = false; if (b && b.isConnected) { b.disabled = false; b.textContent = was; } } }
@@ -393,12 +427,12 @@ async function scores() {
   if (st.view === 'home') render();
 }
 function askFinish() {
-  const z = st.quiz, open = z.qs.filter(q => z.ans[q.k] === undefined), n = open.length, pr = z.mode === 'practice';
-  if (!n) return note(pr ? 'Finish this practice?' : 'Submit your test?', pr ? 'You have answered all the questions.' : `All ${z.qs.length} questions are answered. You cannot change them after this.`, `<div class="two"><button class="btn line" data-a="shut">Go back</button><button class="btn gold" data-a="send">${pr ? 'Finish' : 'Submit'}</button></div>`);
+  const z = st.quiz, open = z.qs.filter(q => z.ans[q.k] === undefined), n = open.length, pr = z.mode === 'practice', c = tally(z), now = tallyRow(c), both = open.filter(q => z.flag[q.k]).length, later = c.later ? ` ${plural(c.later, 'question')} ${c.later === 1 ? 'is' : 'are'} still marked for later.` : '', part = both ? `${both} of them ${both === 1 ? 'is' : 'are'} marked for later. ` : '';
+  if (!n) return note(pr ? 'Finish this practice?' : 'Submit your test?', pr ? 'You have answered all the questions.' + later : `All ${z.qs.length} questions are answered.${later} You cannot change them after this.`, `${now}<div class="two"><button class="btn line" data-a="shut">Go back</button><button class="btn gold" data-a="send">${pr ? 'Finish' : 'Submit'}</button></div>`);
   const first = z.qs.indexOf(open[0]);
   if (pr && Object.keys(z.ans).length === 0) return note('No answers yet', 'Answer at least one question to finish the practice.');
-  if (!pr && z.all !== false) return note(`${plural(n, 'question')} not answered`, 'All questions are compulsory. Please answer them before you submit.', `<div class="two"><button class="btn line" data-a="shut">Go back</button><button class="btn" data-a="jump" data-i="${first}">Go to question ${first + 1}</button></div>`);
-  note(`${plural(n, 'question')} not answered`, pr ? 'Your score will count only the questions you answered.' : 'A blank answer gets 0 marks.' + (z.cut ? ` Nothing is cut for it. A wrong answer cuts ${cutText(z.cut)}.` : ''), `<div class="two"><button class="btn line" data-a="shut">Go back</button><button class="btn gold" data-a="send">${pr ? 'Finish now' : 'Submit now'}</button></div>`);
+  if (!pr && z.all !== false) return note(`${plural(n, 'question')} not answered`, 'All questions are compulsory. Please answer them before you submit.', `${now}<div class="two"><button class="btn line" data-a="shut">Go back</button><button class="btn" data-a="jump" data-i="${first}">Go to question ${first + 1}</button></div>`);
+  note(`${plural(n, 'question')} not answered`, part + (pr ? 'Your score will count only the questions you answered.' : 'A blank answer gets 0 marks.' + (z.cut ? ` Nothing is cut for it. A wrong answer cuts ${cutText(z.cut)}.` : '')), `${now}<div class="two"><button class="btn line" data-a="shut">Go back</button><button class="btn gold" data-a="send">${pr ? 'Finish now' : 'Submit now'}</button></div>`);
 }
 
 /* ---------- actions ---------- */
@@ -427,7 +461,7 @@ const A = {
   flag: () => { const z = st.quiz, k = z.qs[z.at].k; if (z.flag[k]) delete z.flag[k]; else z.flag[k] = 1; save(); render(); },
   prev: () => move(st.quiz.at - 1), next: () => move(st.quiz.at + 1),
   jump: b => { dlg.close(); move(+b.dataset.i); },
-  pal: () => { const z = st.quiz, pr = z.mode === 'practice'; note('All questions', `${Object.keys(z.ans).length} of ${z.qs.length} answered`, `<div class="pal">${z.qs.map((q, i) => { const v = z.ans[q.k]; return `<button data-a="jump" data-i="${i}" class="${v === undefined ? '' : pr && v !== q.a ? 'no' : 'on'} ${i === z.at ? 'cur' : ''} ${z.flag[q.k] ? 'fl' : ''}" aria-label="Question ${i + 1}, ${v === undefined ? 'not answered' : 'answered'}">${i + 1}</button>`; }).join('')}</div><p class="key">${pr ? 'Green: correct. Red: wrong.' : 'Green: answered. Yellow dot: marked to check later.'}</p><div class="two"><button class="btn line" data-a="shut">Close</button><button class="btn gold" data-a="finish">${pr ? 'Finish' : 'Submit'}</button></div>`); },
+  pal: () => { const z = st.quiz, pr = z.mode === 'practice'; note('Attempt Progress', 'Press a number to open that question.', `${tallyRow(tally(z))}<div class="pal">${boxes(z)}</div><p class="key">${pr ? 'Dot: right answer. ×: wrong answer.' : 'Dot: the question has an answer.'}</p><div class="two"><button class="btn line" data-a="shut">Close</button><button class="btn gold" data-a="finish">${pr ? 'Finish' : 'Submit'}</button></div>`); },
   finish: askFinish,
   send: () => { dlg.close(); submit(); },
   resend: () => { go('result'); send(); },
